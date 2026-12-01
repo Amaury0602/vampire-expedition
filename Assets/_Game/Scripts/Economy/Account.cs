@@ -3,66 +3,120 @@ using System.Collections.Generic;
 
 namespace Economy
 {
-    /// <summary>
-    /// Runtime balance holder for one account (e.g. "main"). Ported from MineIdle's Account with
-    /// the same shape; callers of Spend/TrySpend must respect the returned bool (MineIdle's
-    /// EconomyManager.Spend used to ignore it, letting purchases succeed against the UI's
-    /// affordability flag alone rather than the real balance).
-    /// </summary>
+    [Serializable]
+    public class CurrencyAmount
+    {
+        public CurrencyType Type;
+        public float Amount;
+    }
+
+    [Serializable]
     public class Account
     {
-        private readonly Dictionary<Currency, float> _balances = new();
+        public string Id;
+        public List<CurrencyAmount> Balances = new();
 
-        public string Id { get; }
         public event Action Updated;
+
+        public Account()
+        {
+        }
 
         public Account(string id)
         {
             Id = id;
         }
 
-        public void Add(Currency currency, float amount)
+        public void Add(CurrencyType type, float amount)
         {
-            if (currency == null || amount == 0f)
+            if (amount == 0f)
+            {
                 return;
+            }
 
-            _balances.TryGetValue(currency, out float current);
-            _balances[currency] = current + amount;
+            CurrencyAmount balance = GetOrCreate(type);
+            balance.Amount += amount;
             Updated?.Invoke();
         }
 
-        public bool TrySpend(Currency currency, float amount)
+        public bool TrySpend(CurrencyType type, float amount)
         {
-            if (currency == null)
+            CurrencyAmount balance = Find(type);
+            if (balance == null || balance.Amount < amount)
+            {
                 return false;
+            }
 
-            if (!_balances.TryGetValue(currency, out float current) || current < amount)
-                return false;
-
-            _balances[currency] = current - amount;
+            balance.Amount -= amount;
             Updated?.Invoke();
             return true;
+        }
+
+        public bool TrySpend(Price price)
+        {
+            if (price.Amount <= 0f)
+            {
+                return true;
+            }
+
+            if (price.Currency == null)
+            {
+                return false;
+            }
+
+            return TrySpend(price.Currency.Type, price.Amount);
         }
 
         public bool CanBuy(Price price)
         {
             if (price.Amount <= 0f)
+            {
                 return true;
+            }
 
-            return _balances.TryGetValue(price.Currency, out float current) && current >= price.Amount;
+            if (price.Currency == null)
+            {
+                return false;
+            }
+
+            return GetAmount(price.Currency.Type) >= price.Amount;
         }
 
-        public bool TrySpend(Price price) => price.Amount <= 0f || TrySpend(price.Currency, price.Amount);
-
-        public float GetAmount(Currency currency)
+        public float GetAmount(CurrencyType type)
         {
-            if (currency == null)
+            CurrencyAmount balance = Find(type);
+            if (balance == null)
+            {
                 return 0f;
+            }
 
-            _balances.TryGetValue(currency, out float amount);
-            return amount;
+            return balance.Amount;
         }
 
-        public IReadOnlyDictionary<Currency, float> Balances => _balances;
+        private CurrencyAmount Find(CurrencyType type)
+        {
+            for (int i = 0; i < Balances.Count; i++)
+            {
+                if (Balances[i].Type == type)
+                {
+                    return Balances[i];
+                }
+            }
+
+            return null;
+        }
+
+        private CurrencyAmount GetOrCreate(CurrencyType type)
+        {
+            CurrencyAmount balance = Find(type);
+            if (balance != null)
+            {
+                return balance;
+            }
+
+            balance = new CurrencyAmount { Type = type };
+            Balances.Add(balance);
+            return balance;
+        }
     }
 }

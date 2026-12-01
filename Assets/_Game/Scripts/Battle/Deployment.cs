@@ -20,6 +20,17 @@ namespace Battle
             Spawn(prefabs, PlayerZone, Team.Player, _players);
         }
 
+        public UnitController SpawnPlayer(UnitController prefab)
+        {
+            Battlefield battlefield = Game.Level.Battlefield;
+            Vector2 position = GetSlot(PlayerZone, battlefield.PlayerUnits.Count);
+            UnitController unit = Pooler.Get(prefab, position, Quaternion.identity);
+            unit.ResetAt(position);
+            battlefield.Add(unit, Team.Player);
+            _players.Add(unit);
+            return unit;
+        }
+
         public void PlacePlayers()
         {
             IReadOnlyList<UnitController> units = Game.Level.Battlefield.PlayerUnits;

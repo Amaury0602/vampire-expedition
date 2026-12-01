@@ -1,17 +1,13 @@
-using Core;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace Economy
 {
-    /// <summary>
-    /// Identity of a currency. The asset itself is the key — no enum, so adding a currency never
-    /// touches a shared file.
-    /// </summary>
     [CreateAssetMenu(fileName = "Currency", menuName = "SO/Economy/Currency")]
-    public class Currency : IdentifiedScriptableObject
+    public class Currency : ScriptableObject
     {
         [Title("Data")]
+        public CurrencyType Type;
         public string DisplayName;
         public Sprite Icon;
     }

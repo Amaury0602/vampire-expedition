@@ -12,20 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a2454197787d9c24199eed2ac85a1130, type: 3}
   m_Name: PlayerRoster
   m_EditorClassIdentifier: Assembly-CSharp::Worlds.PlayerRosterSettings
-  Units:
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6844706268386493150, guid: b85aa89e8e802d04898a1fc004022b2b, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
-  - {fileID: 6032758437846938005, guid: 0e70311b853b9f145ab573d09b08b9aa, type: 3}
+  Units: []

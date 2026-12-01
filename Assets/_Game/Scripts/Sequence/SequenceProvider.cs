@@ -1,3 +1,4 @@
+using Economy;
 using Menus;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,9 +8,11 @@ namespace Sequences
 {
     public static class SequenceProvider
     {
-        public static Sequence BootSequence(MenuDatabase menuDatabase, Transform menuRoot, int gameSceneBuildIndex, WorldSettings world, PlayerRosterSettings roster)
+        public static Sequence BootSequence(MenuDatabase menuDatabase, Transform menuRoot, int gameSceneBuildIndex, WorldSettings world, PlayerRosterSettings roster, EconomySettings economy)
         {
             Sequence sequence = new Sequence(new LoadLevelContext())
+                .Add(new InitInputHandler())
+                .Add(new InitEconomyHandler(economy))
                 .Add(new InitMenusHandler(menuDatabase, menuRoot))
                 .Add(new LoadSceneHandler(gameSceneBuildIndex))
                 .Add(new SetActiveSceneHandler())

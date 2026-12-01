@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62a18bea978041e6aff803d8b20ebe21, type: 3}
+  m_Name: EconomySettings
+  m_EditorClassIdentifier: Assembly-CSharp::Economy.EconomySettings
+  Save: {fileID: 11400000, guid: 3389d4f1993449f9a7e0fa425ea3afa4, type: 2}
+  Currencies:
+  - {fileID: 11400000, guid: 68c7eb855bbb403d9f5e0a6574fa1027, type: 2}

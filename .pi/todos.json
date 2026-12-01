@@ -1,271 +1,165 @@
 {
-	"nextId": 25,
+	"nextId": 21,
 	"tasks": [
 		{
 			"id": 1,
-			"subject": "Ciblage prioritaire au clic",
+			"subject": "(Toi) Créer RecruitMenu + layer Pinball",
 			"status": "pending",
-			"description": "Proto 1 / session 16. Clic sur ennemi = cible prioritaire pour toute l'escouade (Sensor.ForceTarget prévu dans plans/combat.md). Indicateur visuel de la cible. Fonctionne en pause. Remplacer DebugTargetSetter.",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "combat"
-			}
+			"description": "CreateMenuWindow : RecruitMenu (texte or, prix bille, Toggle, Fight). Layer Pinball + Collision Matrix Pinball↔Pinball uniquement."
 		},
 		{
 			"id": 2,
-			"subject": "Gain de mana aux kills",
+			"subject": "Or du run (World.Gold + gain sur kill)",
 			"status": "pending",
-			"description": "Session 16 : mana partagé + un peu à chaque kill pour récompenser l'élan. Hook sur mort ennemi → Game.Level.Mana.Gain.",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "combat"
-			}
+			"description": "World.Gold, GoldChanged, AddGold, TrySpendGold. WorldSettings.StartingGold/GoldPerKill. Gain via Battlefield.UnitRemoved (ennemi mort)."
 		},
 		{
 			"id": 3,
-			"subject": "Critiques prévisibles (tous les N coups)",
-			"status": "pending",
-			"description": "Session 16 : peu d'aléatoire, pas de raté, crit tous les N coups, dégâts lisibles. Ajouter compteur de coups sur UnitCombat + flag crit dans DamageInfo.",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "combat"
-			}
+			"subject": "Level.Pinball + PinballTable.Init()",
+			"status": "completed",
+			"description": "Propriété sérialisée sur Level, null autorisé (layer désactivé). Init appelé par Level.Init."
 		},
 		{
 			"id": 4,
-			"subject": "Roster proto : 4 chasseurs",
+			"subject": "PinballSettings (SO)",
 			"status": "pending",
-			"description": "Tank, épéiste, arbalétrier, prêtre. CharacterSettings + 1 sort chacun (un mort = un sort perdu). Positions avant/arrière dans la salle (top-down).",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "content"
-			}
+			"description": "BallPrefab, BallPrice, MaxUnits, LaunchSpeed, MaxBallLifetime."
 		},
 		{
 			"id": 5,
-			"subject": "Ennemis proto : goule, chauve-souris, prêtre noir",
+			"subject": "PinballBall (HP, vitesse max) + PinballBumper (X coups)",
 			"status": "pending",
-			"description": "3 types d'ennemis. Prêtre noir soigne ses alliés (cible prioritaire naturelle).",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "content"
-			}
+			"description": "PinballBall : HP, -1 HP par coup sur un bumper uniquement (pas les murs), détruite à 0 ou au drain. Vitesse max clampée. PinballBumper : icône de l'unité, X coups requis (2-3), anneau de progression, à X/X → event Activated (spawn unité) et compteur remis à 0.",
+			"blockedBy": [
+				3,
+				4
+			]
 		},
 		{
 			"id": 6,
-			"subject": "Hit-stop sur impacts lourds",
+			"subject": "Caméra : pan table ↔ battlefield",
 			"status": "pending",
-			"description": "Micro-gel via CombatClock (pas Time.timeScale). Sur crits / coups lourds / sorts.",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "juice"
-			}
+			"description": "ShowTable()/ShowBattle() : tween PrimeTween temps réel entre transforms BattleView/TableView, bande PlayerZone visible.",
+			"blockedBy": [
+				3
+			]
 		},
 		{
 			"id": 7,
-			"subject": "Screen shake dosé",
+			"subject": "Deployment.SpawnPlayer + tween bumper → slot",
 			"status": "pending",
-			"description": "Shake caméra sur impacts lourds, sorts, morts. Doit rester lisible.",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "juice"
-			}
+			"description": "Spawn piétaille au bumper, Battlefield.Add(Team.Player), vol vers GetSlot(PlayerZone, count). Plafond MaxUnits."
 		},
 		{
 			"id": 8,
-			"subject": "Chiffres de dégâts",
+			"subject": "RecruitHandler + branchement BattleRoomSequence",
 			"status": "pending",
-			"description": "Chiffres qui sautent (poolés), gros chiffres sur crits, couleur soin. Suivent l'horloge de combat.",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "juice"
-			}
-		},
-		{
-			"id": 9,
-			"subject": "Particules : sang, braises, cendres",
-			"status": "pending",
-			"description": "Sang à l'impact, cendres de vampire à la mort ennemie, éclats de pierre. Temps de combat (simulationSpeed = clock.Scale).",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "juice"
-			}
-		},
-		{
-			"id": 10,
-			"subject": "Salles + couloir (3-4 salles)",
-			"status": "pending",
-			"description": "1 zone, 3-4 salles reliées. Spawn ennemis par salle, détection salle nettoyée, escouade avance vers la salle suivante. Micro-but par salle (coffre/relique).",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "expedition"
-			}
-		},
-		{
-			"id": 11,
-			"subject": "Journal d'événements",
-			"status": "pending",
-			"description": "Session 17 : journal structuré (qui, quoi, où, quand, avec qui). Base de la Chronique, récap de mort, échos. Enregistrer dès le proto : dégâts, kills, morts, sorts, salles, extraction.",
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "memory"
-			}
-		},
-		{
-			"id": 12,
-			"subject": "Attaques ennemies télégraphiées",
-			"status": "pending",
-			"description": "Session 19 (fairness + fast/slow) : jauge de charge visible sur grosses attaques, interruptible par un sort. Au moins un moment de sort décisif par combat.",
-			"blockedBy": [
-				5
-			],
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "combat"
-			}
-		},
-		{
-			"id": 13,
-			"subject": "Ralenti dernier ennemi / mort chasseur",
-			"status": "pending",
-			"description": "Ralenti sur le dernier ennemi d'une salle et la mort d'un chasseur. Mort chasseur : zoom, ralenti, son étouffé.",
-			"blockedBy": [
-				10
-			],
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "juice"
-			}
-		},
-		{
-			"id": 14,
-			"subject": "Choix entre salles : avancer / embranchement / rentrer",
-			"status": "pending",
-			"description": "Décisions lourdes hors combat. Menu entre salles. Bouton Rentrer. Indicateur de danger avant d'entrer.",
-			"blockedBy": [
-				10
-			],
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "expedition"
-			}
-		},
-		{
-			"id": 15,
-			"subject": "Or + règle d'extraction",
-			"status": "pending",
-			"description": "Or gagné en combat/coffres (Economy existante). Rentrer = 100 %, mourir = ~30 %. Mourir coûte toujours plus que rentrer.",
-			"blockedBy": [
-				10
-			],
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "expedition"
-			}
-		},
-		{
-			"id": 16,
-			"subject": "Relique au sol à la mort",
-			"status": "pending",
-			"description": "Mort d'un chasseur = relique tombe au sol (zone/profondeur mémorisées) + sorts perdus (déjà fait). Relique persistée, récupérable par expéditions suivantes. Stats au service de l'histoire (phrase de récit).",
-			"blockedBy": [
-				10,
-				11
-			],
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "memory"
-			}
-		},
-		{
-			"id": 17,
-			"subject": "Récap de mort",
-			"status": "pending",
-			"description": "Session 19 : 'Varga est mort : 3 coups du Prêtre noir, que personne ne ciblait.' Lu depuis le journal d'événements.",
-			"blockedBy": [
-				11
-			],
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "memory"
-			}
-		},
-		{
-			"id": 18,
-			"subject": "Écran de fin d'expédition",
-			"status": "pending",
-			"description": "Résumé retour/wipe : or gardé/perdu, morts, reliques laissées/récupérées, récaps. Puis relance d'une expédition.",
-			"blockedBy": [
-				14,
-				15,
-				16,
-				17
-			],
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "expedition"
-			}
-		},
-		{
-			"id": 19,
-			"subject": "Sauvegarde entre chaque salle",
-			"status": "pending",
-			"description": "Session 19 : quitter/reprendre une expédition. Persister reliques, or, journal (SaveMaster existant).",
-			"blockedBy": [
-				14,
-				16
-			],
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "expedition"
-			}
-		},
-		{
-			"id": 20,
-			"subject": "Valider proto 1 (test de fun)",
-			"status": "pending",
-			"description": "Succès : 30 s fun en formes grises, timing des sorts + ciblage changent l'issue. Échec : tout en x4 sans sorts. Décider ensuite : lancement auto des sorts ? main de 4 en cycle ? taille escouade 4-6 ?",
+			"description": "PrepareBattle → RecruitHandler → StartBattle → MoveToNextRoom. PrepareBattle non bloquant si Pinball != null. Open table, menu, Toggle, clic → TryLaunch (ignoré sur UI), Bumped → SpawnPlayer, Fight → attend ActiveBalls == 0 → ShowBattle → Close → Continue.",
 			"blockedBy": [
 				1,
 				2,
-				3,
-				4,
+				5,
 				6,
 				7,
+				15,
+				16
+			]
+		},
+		{
+			"id": 9,
+			"subject": "InitPoolsHandler : bille + piétaille",
+			"status": "pending",
+			"description": "Prewarm bille et prefabs UnitController des bumpers.",
+			"blockedBy": [
+				5
+			]
+		},
+		{
+			"id": 10,
+			"subject": "(Toi) Prefabs table, bille, piétaille, assets",
+			"status": "pending",
+			"description": "Prefab PinballTable (murs, 3 bumpers tank/épée/arc avec icônes, lanceur, drain, BattleView/TableView) assigné sur Level. Prefab PinballBall (Rigidbody2D Continuous, CircleCollider2D, PhysicsMaterial2D). 3 prefabs piétaille sans Hero. Asset PinballSettings. WorldSettings StartingGold/GoldPerKill. PlayerZone assez grande.",
+			"blockedBy": [
 				8,
 				9,
-				12,
-				13,
-				18
-			],
-			"metadata": {
-				"milestone": "Proto 1",
-				"area": "validation"
-			}
+				15
+			]
 		},
 		{
-			"id": 21,
-			"subject": "Add Facing + FacingChanged to UnitController",
-			"status": "completed",
-			"activeForm": "editing UnitController"
+			"id": 11,
+			"subject": "Juice pinball minimal",
+			"status": "pending",
+			"description": "Punch bumper, flash, pop de l'unité, son, compteur d'or animé.",
+			"blockedBy": [
+				8
+			]
 		},
 		{
-			"id": 22,
-			"subject": "Call facing from move/attack states",
-			"status": "completed",
-			"activeForm": "editing states"
+			"id": 12,
+			"subject": "Vérif fonctionnelle (Play depuis Boot)",
+			"status": "pending",
+			"description": "Bille achetée = or retiré, bump = unité spawn, Fight sans bille possible, combat/héros/sorts inchangés, or aux kills, rachat room suivante, sans Level.Pinball = comportement actuel, unités figées pendant recrutement.",
+			"blockedBy": [
+				10,
+				11
+			]
 		},
 		{
-			"id": 23,
-			"subject": "Create UnitFacing component with PrimeTween flip",
-			"status": "completed",
-			"activeForm": "writing UnitFacing"
+			"id": 13,
+			"subject": "Test design : 10 min formes grises + GIF 3 s",
+			"status": "pending",
+			"description": "Relance-t-on la bille par envie ? GIF 3 s compréhensible sans texte ? Sinon flippers (v2) ou abandon du layer.",
+			"blockedBy": [
+				12
+			]
 		},
 		{
-			"id": 24,
-			"subject": "Recompile and check errors",
+			"id": 14,
+			"subject": "Flippers (Pin) : régler et valider en jeu",
+			"status": "pending",
+			"description": "Pin.cs implémenté (input Select/RSelect, MovePositionAndRotation autour du pivot). À faire : Rigidbody2D Kinematic, enfants de PinballTable, régler stroke/speed, vérifier que la bille ne traverse pas.",
+			"blockedBy": [
+				1
+			]
+		},
+		{
+			"id": 15,
+			"subject": "3 types de bumpers unités (tank, épée, arc)",
+			"status": "pending",
+			"description": "Chaque type = prefab UnitController de piétaille (sans Hero) + icône + coups requis. Données sur le bumper ou petit SO BumperSettings. 3 bumpers placés sur la table, chacun avec son icône.",
+			"blockedBy": [
+				5
+			]
+		},
+		{
+			"id": 16,
+			"subject": "Progression bumpers persistante (billes + salles)",
+			"status": "pending",
+			"description": "Le compteur de coups d'un bumper n'est pas remis à 0 quand la bille est perdue ni entre les salles. Stocké côté run (World) ou table, pas réinitialisé par Open/Close.",
+			"blockedBy": [
+				5
+			]
+		},
+		{
+			"id": 17,
+			"subject": "Run Perceived Randomness audit",
+			"status": "completed"
+		},
+		{
+			"id": 18,
+			"subject": "Run Core Loop Extractor",
+			"status": "completed"
+		},
+		{
+			"id": 19,
+			"subject": "Check market on web",
+			"status": "completed"
+		},
+		{
+			"id": 20,
+			"subject": "Write Session 22 in idees.md",
 			"status": "completed",
-			"activeForm": "recompiling"
+			"activeForm": "writing Session 22"
 		}
 	]
 }

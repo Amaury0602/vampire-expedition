@@ -12,7 +12,7 @@ TagManager:
   - Water
   - UI
   - Unit
-  - 
+  - Pinball
   - 
   - 
   - 
@@ -46,6 +46,9 @@ TagManager:
     locked: 0
   - name: UNIT
     uniqueID: 2205882137
+    locked: 0
+  - name: Pinball_BG
+    uniqueID: 473954751
     locked: 0
   m_RenderingLayers:
   - Default

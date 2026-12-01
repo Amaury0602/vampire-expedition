@@ -19,6 +19,11 @@ namespace Sequences
             level.Deployment.PlacePlayers();
             level.Deployment.SpawnEnemies(Context.Room.Enemies);
 
+            if (level.Pinball != null)
+            {
+                level.Pinball.Open();
+            }
+
             MenuManager.Hide<CombatSkillsMenu>();
 
             Debug.Log("[PrepareBattle] Press Enter to fight.");
@@ -28,6 +33,11 @@ namespace Sequences
 
         protected override void OnExit()
         {
+            if (Game.Level.Pinball != null)
+            {
+                Game.Level.Pinball.Close();
+            }
+
             if (_cts != null)
             {
                 _cts.Cancel();
