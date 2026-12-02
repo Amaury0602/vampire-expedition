@@ -21,8 +21,8 @@ Périmètre : la carte (grille de blocs poolés, avec coordonnées) et le spinne
 - **Spinner** :
   - `Damage` : dégâts infligés par choc.
   - `BounceCount` : rebonds par lancer. À 0, arrêt forcé.
-  - `LaunchSpeed` : vitesse au lancer.
-  - `Speed` : vitesse minimale de croisière. Après le lancer, la vitesse descend de `LaunchSpeed` vers `Speed` (`_deceleration`, champ privé), puis reste constante. La direction est entretenue chaque `FixedUpdate` (normalisée × vitesse cible), donc les rebonds ne font pas perdre de vitesse.
+  - `Speed` : vitesse **fixe** (révision : `LaunchSpeed` et décélération supprimées). `linearVelocity = direction × Speed` à chaque `FixedUpdate`.
+  - Rebond : `Vector2.Reflect(direction, normale du contact)` dans `OnCollisionEnter2D` (normale orientée vers le spinner ; ignoré si le spinner s'éloigne déjà de la surface, pour éviter le double rebond dans les coins).
 - **Slingshot** : quand le spinner est arrêté, on appuie (clic gauche, `Game.Input.Player.Select`), on tire en arrière et on relâche. La direction de lancement est l'opposé du tir. Le `LineRenderer` montre la direction de lancement, de longueur proportionnelle au tir (clampée). Sous `_minPull`, rien n'est lancé. Clic droit (`RSelect`) annule. La longueur du tir ne change pas la vitesse pour l'instant (lancer = toujours `LaunchSpeed`).
 - **Caméra** : fixe, cadre toute la carte (réglage manuel dans la scène).
 
@@ -93,13 +93,13 @@ Modifiés : aucun script existant.
 Assets (toi, dans l'éditeur) : scène `Scenes/SpinHero.unity`, prefabs `Prefabs/SpinHero/Block.prefab` et `Spinner`, SOs `ScriptableObjects/SpinHero/` (MapSettings, 4 BlockSettings), `PhysicsMaterial2D` (bounciness 1, friction 0), Build Settings.
 
 ## Steps
-- [ ] 0. Git : commit du WIP sur `pinball` (« WIP pinball »), puis `git switch -c spin-hero`.
-- [ ] 1. `SpinGame`, `SpinLevel` (vide sauf refs), `InitSpinGameHandler`, `SpinSequenceProvider`, `SpinHeroBoot`.
-- [ ] 2. `MapElement`, `BlockSettings`, `BlockWeight`, `MapSettings`, `Block`.
-- [ ] 3. `Map` : coordonnées, index, génération seedée, pool.
-- [ ] 4. `Spinner` : lancer, vitesse entretenue, rebonds, dégâts aux blocs.
-- [ ] 5. `SpinnerLauncher` : slingshot + LineRenderer.
-- [ ] 6. Recompile (`unity cmd script recompile`), 0 erreur.
+- [x] 0. Git : commit du WIP sur `pinball` (« WIP pinball »), puis `git switch -c spin-hero`.
+- [x] 1. `SpinGame`, `SpinLevel` (vide sauf refs), `InitSpinGameHandler`, `SpinSequenceProvider`, `SpinHeroBoot`.
+- [x] 2. `MapElement`, `BlockSettings`, `BlockWeight`, `MapSettings`, `Block`.
+- [x] 3. `Map` : coordonnées, index, génération seedée, pool.
+- [x] 4. `Spinner` : lancer, vitesse entretenue, rebonds, dégâts aux blocs.
+- [x] 5. `SpinnerLauncher` : slingshot + LineRenderer.
+- [x] 6. Recompile (`unity cmd script recompile`), 0 erreur.
 
 ## Manips éditeur (toi, après code)
 1. Boot.unity : ajouter `SpinHeroBoot` sur le même GameObject que `Boot` (mêmes refs menus/économie, index 2), désactiver `Boot`.
