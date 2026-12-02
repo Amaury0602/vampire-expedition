@@ -1,0 +1,169 @@
+using System.Collections.Generic;
+using Sirenix.OdinInspector;
+using UnityEngine;
+
+namespace TunnelDigger
+{
+    [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
+    public class DrillWheel : MonoBehaviour
+    {
+        [Title("Visual")]
+        [SerializeField] private Transform _visual;
+        [SerializeField] private float _spinSpeed = 1080f;
+        [SerializeField] private float _grindShake = 0.04f;
+
+        [Title("Grinding")]
+        [SerializeField] private LayerMask _blockMask;
+        [SerializeField] private float _damageMargin = 0.1f;
+
+        private readonly List<Collider2D> _hits = new List<Collider2D>();
+        private Rigidbody2D _body;
+        private CircleCollider2D _collider;
+        private ContactFilter2D _filter;
+        private Vector3 _visualRestPosition;
+        private Vector3 _visualBaseScale = Vector3.one;
+        private float _visualBaseRadius = 0.5f;
+
+        public Rigidbody2D Body
+        {
+            get { return _body; }
+        }
+
+        public bool IsGrinding { get; private set; }
+
+        public Vector2 Center
+        {
+            get { return _collider.transform.TransformPoint(_collider.offset); }
+        }
+
+        public float Radius
+        {
+            get { return _collider.radius * GetScale(); }
+        }
+
+        private void Awake()
+        {
+            _body = GetComponent<Rigidbody2D>();
+            _collider = GetComponent<CircleCollider2D>();
+
+            if (_visual != null)
+            {
+                _visualRestPosition = _visual.localPosition;
+                _visualBaseScale = _visual.localScale;
+            }
+
+            _visualBaseRadius = Mathf.Max(0.0001f, Radius);
+        }
+
+        public void Init()
+        {
+            _filter = new ContactFilter2D();
+            _filter.useLayerMask = true;
+            _filter.layerMask = _blockMask;
+            _filter.useTriggers = true;
+
+            transform.SetParent(null, true);
+            _body.bodyType = RigidbodyType2D.Dynamic;
+            _body.gravityScale = 0f;
+            _body.freezeRotation = true;
+            _body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            _body.interpolation = RigidbodyInterpolation2D.Interpolate;
+        }
+
+        public void Teleport(Vector2 position)
+        {
+            _body.position = position;
+            transform.position = position;
+            _body.linearVelocity = Vector2.zero;
+            IsGrinding = false;
+        }
+
+        public void Drive(Vector2 velocity)
+        {
+            _body.linearVelocity = velocity;
+        }
+
+        public void SetRadius(float radius)
+        {
+            radius = Mathf.Max(0.01f, radius);
+            _collider.radius = radius / GetScale();
+
+            if (_visual != null)
+            {
+                _visual.localScale = _visualBaseScale * (radius / _visualBaseRadius);
+            }
+        }
+
+        public void Grind(float damage)
+        {
+            IsGrinding = false;
+
+            _hits.Clear();
+            Physics2D.OverlapCircle(Center, Radius + _damageMargin, _filter, _hits);
+
+            for (int i = 0; i < _hits.Count; i++)
+            {
+                Block block = _hits[i].GetComponentInParent<Block>();
+                if (block == null || block.IsDestroyed)
+                {
+                    continue;
+                }
+
+                IsGrinding = true;
+                block.Hit(damage);
+            }
+        }
+
+        public void StopGrinding()
+        {
+            IsGrinding = false;
+        }
+
+        private void Update()
+        {
+            if (_visual == null)
+            {
+                return;
+            }
+
+            _visual.Rotate(0f, 0f, -_spinSpeed * Time.deltaTime);
+        }
+
+        private void LateUpdate()
+        {
+            if (_visual == null)
+            {
+                return;
+            }
+
+            Vector3 shake = Vector3.zero;
+            if (IsGrinding && _grindShake > 0f)
+            {
+                shake = Random.insideUnitCircle * _grindShake;
+            }
+
+            _visual.localPosition = _visualRestPosition + shake;
+        }
+
+        private float GetScale()
+        {
+            Vector3 scale = transform.lossyScale;
+            return Mathf.Max(0.0001f, Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y)));
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            CircleCollider2D circle = _collider != null ? _collider : GetComponent<CircleCollider2D>();
+            if (circle == null)
+            {
+                return;
+            }
+
+            Gizmos.color = Color.red;
+            Vector3 center = circle.transform.TransformPoint(circle.offset);
+            Vector3 scale = circle.transform.lossyScale;
+            float radius = circle.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+            Gizmos.DrawWireSphere(center, radius + _damageMargin);
+        }
+    }
+}

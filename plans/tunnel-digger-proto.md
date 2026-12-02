@@ -100,15 +100,15 @@ Modifiés : aucun script existant.
 
 ## Steps
 - [x] 0. Noter la Session 24 dans `brainstorm/idees.md` : profil d'envies, concept Tunnel Digger, audits (Core Loop, Red Team, Lotus), références (Bucket Crusher, Motherload, Rock Bottom, Keep on Mining!, Kingdom…), question de proto.
-- [ ] 1. Git : commit du WIP `spin-hero`, puis `git switch -c tunnel-digger`.
-- [ ] 2. Boot : `DiggerGame`, `DiggerLevel`, `DiggerBoot`, `DiggerSequenceProvider` (boot), `InitDiggerGameHandler`.
-- [ ] 3. Stats : `DiggerStat`, `DiggerSettings`, `UpgradeSettings`, `UpgradeState`, `DiggerStats`.
-- [ ] 4. Tunnel : `TunnelElement`, `BlockSettings`, `BlockWeight`, `TunnelLayer`, `TunnelSettings`, `Block`, `Tunnel`.
-- [ ] 5. Foreuse : `FuelTank`, `Digger` (déplacement + hop), `DiggerArm` (cible souris, IK, meulage, dégâts).
+- [x] 1. Git : commit du WIP `spin-hero`, puis `git switch -c tunnel-digger`.
+- [x] 2. Boot : `DiggerGame`, `DiggerLevel`, `DiggerBoot`, `DiggerSequenceProvider` (boot), `InitDiggerGameHandler`.
+- [x] 3. Stats : `DiggerStat`, `DiggerSettings`, `UpgradeSettings`, `UpgradeState`, `DiggerStats`.
+- [x] 4. Tunnel : `TunnelElement`, `BlockSettings`, `BlockWeight`, `TunnelLayer`, `TunnelSettings`, `Block`, `Tunnel`.
+- [x] 5. Foreuse : `FuelTank`, `Digger` (déplacement + hop), `DiggerArm` (cible souris, IK, meulage, dégâts).
 - [ ] 6. (Toi) Créer `FadeMenu`, `UpgradeMenu`, `DiggerHudMenu` via `CreateMenuWindow`.
 - [ ] 7. Menus : code de `FadeMenu`, `UpgradeMenu` + `UpgradeEntry`, `DiggerHudMenu`.
 - [ ] 8. Boucle de run : `PrepareRunHandler`, `FadeHandler`, `HomeHandler`, `RunHandler`, `RunSequence`, `StartRunLoop`.
-- [ ] 9. Recompile, 0 erreur.
+- [x] 9. Recompile, 0 erreur.
 
 ## Manips éditeur (toi, après code)
 1. `Boot.unity` : ajouter `DiggerBoot` (mêmes refs que `SpinHeroBoot`, index 3), désactiver `SpinHeroBoot`.

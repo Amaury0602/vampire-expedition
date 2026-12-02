@@ -14,6 +14,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/SpinHero.unity
     guid: c4e5acb16365d2f498d925f7523b9a4d
+  - enabled: 1
+    path: Assets/_Game/Scenes/TunnelDigger.unity
+    guid: 9b330699b55143e4e931262f409b1196
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: ed6983ca34fcf1849b26af13e8b27177, type: 3}

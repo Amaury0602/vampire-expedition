@@ -240,6 +240,7 @@ GameObject:
   - component: {fileID: 1052083516}
   - component: {fileID: 1052083515}
   - component: {fileID: 1052083517}
+  - component: {fileID: 1052083518}
   m_Layer: 0
   m_Name: Boot
   m_TagString: Untagged
@@ -287,7 +288,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1052083514}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f2d551ab6ecf74340b08ad254fdc3efa, type: 3}
   m_Name: 
@@ -295,6 +296,22 @@ MonoBehaviour:
   _menuDatabase: {fileID: 11400000, guid: e03b4070e1793d84fb9d0cefd7ffac08, type: 2}
   _menuRoot: {fileID: 445220618}
   _gameSceneBuildIndex: 2
+  _economy: {fileID: 11400000, guid: f0309a116c344b30a35fa3093ecadbdb, type: 2}
+--- !u!114 &1052083518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052083514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 421a4f78a3a68744cb642253b3c423d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TunnelDigger.DiggerBoot
+  _menuDatabase: {fileID: 11400000, guid: e03b4070e1793d84fb9d0cefd7ffac08, type: 2}
+  _menuRoot: {fileID: 445220618}
+  _gameSceneBuildIndex: 3
   _economy: {fileID: 11400000, guid: f0309a116c344b30a35fa3093ecadbdb, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
