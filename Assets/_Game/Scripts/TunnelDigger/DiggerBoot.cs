@@ -8,7 +8,7 @@ namespace TunnelDigger
     {
         [SerializeField] private MenuDatabase _menuDatabase;
         [SerializeField] private Transform _menuRoot;
-        [SerializeField] private int _gameSceneBuildIndex = 3;
+        [SerializeField] private int _gameSceneBuildIndex = 1;
         [SerializeField] private EconomySettings _economy;
 
         private void Start()

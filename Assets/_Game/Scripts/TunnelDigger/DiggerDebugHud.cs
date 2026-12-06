@@ -31,9 +31,14 @@ namespace TunnelDigger
 
             GUILayout.BeginArea(new Rect(20f, 20f, 400f, 200f));
             GUILayout.Label($"Fuel : {fuel.Current:0.0} / {fuel.Max:0.0}", _style);
-            GUILayout.Label($"Distance : {distance:0.0}  (best {DiggerGame.BestDistance:0.0})", _style);
+            GUILayout.Label($"Distance : {distance:0.0}", _style);
             GUILayout.Label($"Gold : {gold:0}", _style);
             GUILayout.Label($"Grinding : {level.Digger.Arm.IsGrinding}", _style);
+
+            if (level.Player != null && level.Player.CanEnterDigger)
+            {
+                GUILayout.Label("[E] Enter digger", _style);
+            }
             GUILayout.EndArea();
         }
     }

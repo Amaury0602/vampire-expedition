@@ -238,8 +238,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1052083516}
-  - component: {fileID: 1052083515}
-  - component: {fileID: 1052083517}
   - component: {fileID: 1052083518}
   m_Layer: 0
   m_Name: Boot
@@ -248,24 +246,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1052083515
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1052083514}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 37f49fb01b323914996f44a3ff59f960, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Game.Boot
-  _menuDatabase: {fileID: 11400000, guid: e03b4070e1793d84fb9d0cefd7ffac08, type: 2}
-  _menuRoot: {fileID: 445220618}
-  _gameSceneBuildIndex: 1
-  _world: {fileID: 11400000, guid: 0f4d71c5ff88e7d4498011a474068521, type: 2}
-  _roster: {fileID: 11400000, guid: c0eccff5029c17445895bb7be91586e3, type: 2}
-  _economy: {fileID: 11400000, guid: f0309a116c344b30a35fa3093ecadbdb, type: 2}
 --- !u!4 &1052083516
 Transform:
   m_ObjectHideFlags: 0
@@ -281,22 +261,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1052083517
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1052083514}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f2d551ab6ecf74340b08ad254fdc3efa, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpinHero.SpinHeroBoot
-  _menuDatabase: {fileID: 11400000, guid: e03b4070e1793d84fb9d0cefd7ffac08, type: 2}
-  _menuRoot: {fileID: 445220618}
-  _gameSceneBuildIndex: 2
-  _economy: {fileID: 11400000, guid: f0309a116c344b30a35fa3093ecadbdb, type: 2}
 --- !u!114 &1052083518
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -311,7 +275,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TunnelDigger.DiggerBoot
   _menuDatabase: {fileID: 11400000, guid: e03b4070e1793d84fb9d0cefd7ffac08, type: 2}
   _menuRoot: {fileID: 445220618}
-  _gameSceneBuildIndex: 3
+  _gameSceneBuildIndex: 1
   _economy: {fileID: 11400000, guid: f0309a116c344b30a35fa3093ecadbdb, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

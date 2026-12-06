@@ -11,7 +11,7 @@ namespace TunnelDigger
             DiggerLevel level = DiggerGame.Level;
             _fuel = level.Digger.Fuel;
             _fuel.Emptied += OnFuelEmptied;
-            level.Digger.SetControlsEnabled(true);
+            level.Player.SetControlsEnabled(true);
         }
 
         protected override void OnExit()
@@ -25,9 +25,7 @@ namespace TunnelDigger
 
         private void OnFuelEmptied()
         {
-            DiggerLevel level = DiggerGame.Level;
-            level.Digger.SetControlsEnabled(false);
-            DiggerGame.RegisterDistance(level.Tunnel.GetDistance(level.Digger.Position.x));
+            DiggerGame.Level.Digger.TurnOff();
             Continue();
         }
     }

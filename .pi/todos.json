@@ -1,165 +1,41 @@
 {
-	"nextId": 21,
+	"nextId": 7,
 	"tasks": [
 		{
 			"id": 1,
-			"subject": "(Toi) Créer RecruitMenu + layer Pinball",
+			"subject": "FX de dig sur la roue",
 			"status": "pending",
-			"description": "CreateMenuWindow : RecruitMenu (texte or, prix bille, Toggle, Fight). Layer Pinball + Collision Matrix Pinball↔Pinball uniquement."
+			"description": "Étincelles/éclats sur la roue quand elle meule (couleur du bloc mordu)."
 		},
 		{
 			"id": 2,
-			"subject": "Or du run (World.Gold + gain sur kill)",
+			"subject": "Résidus de blocs qui tombent à l'impact",
 			"status": "pending",
-			"description": "World.Gold, GoldChanged, AddGold, TrySpendGold. WorldSettings.StartingGold/GoldPerKill. Gain via Battlefield.UnitRemoved (ennemi mort)."
+			"description": "Petits éclats qui tombent du bloc à chaque morsure (couleur du bloc)."
 		},
 		{
 			"id": 3,
-			"subject": "Level.Pinball + PinballTable.Init()",
-			"status": "completed",
-			"description": "Propriété sérialisée sur Level, null autorisé (layer désactivé). Init appelé par Level.Init."
+			"subject": "Petite explosion à la destruction d'un bloc",
+			"status": "pending",
+			"description": "Burst de débris + flash à la destruction."
 		},
 		{
 			"id": 4,
-			"subject": "PinballSettings (SO)",
+			"subject": "Fumée qui noircit sur le châssis",
 			"status": "pending",
-			"description": "BallPrefab, BallPrice, MaxUnits, LaunchSpeed, MaxBallLifetime."
+			"description": "Fumée du châssis qui s'intensifie et noircit selon l'activité continue de la scie."
 		},
 		{
 			"id": 5,
-			"subject": "PinballBall (HP, vitesse max) + PinballBumper (X coups)",
+			"subject": "Effets de lumière sur les blocs",
 			"status": "pending",
-			"description": "PinballBall : HP, -1 HP par coup sur un bumper uniquement (pas les murs), détruite à 0 ou au drain. Vitesse max clampée. PinballBumper : icône de l'unité, X coups requis (2-3), anneau de progression, à X/X → event Activated (spawn unité) et compteur remis à 0.",
-			"blockedBy": [
-				3,
-				4
-			]
+			"description": "À la Dome Keeper : éclairage 2D, blocs dans l'ombre, lumière de la foreuse qui révèle les blocs."
 		},
 		{
 			"id": 6,
-			"subject": "Caméra : pan table ↔ battlefield",
+			"subject": "Fog of war",
 			"status": "pending",
-			"description": "ShowTable()/ShowBattle() : tween PrimeTween temps réel entre transforms BattleView/TableView, bande PlayerZone visible.",
-			"blockedBy": [
-				3
-			]
-		},
-		{
-			"id": 7,
-			"subject": "Deployment.SpawnPlayer + tween bumper → slot",
-			"status": "pending",
-			"description": "Spawn piétaille au bumper, Battlefield.Add(Team.Player), vol vers GetSlot(PlayerZone, count). Plafond MaxUnits."
-		},
-		{
-			"id": 8,
-			"subject": "RecruitHandler + branchement BattleRoomSequence",
-			"status": "pending",
-			"description": "PrepareBattle → RecruitHandler → StartBattle → MoveToNextRoom. PrepareBattle non bloquant si Pinball != null. Open table, menu, Toggle, clic → TryLaunch (ignoré sur UI), Bumped → SpawnPlayer, Fight → attend ActiveBalls == 0 → ShowBattle → Close → Continue.",
-			"blockedBy": [
-				1,
-				2,
-				5,
-				6,
-				7,
-				15,
-				16
-			]
-		},
-		{
-			"id": 9,
-			"subject": "InitPoolsHandler : bille + piétaille",
-			"status": "pending",
-			"description": "Prewarm bille et prefabs UnitController des bumpers.",
-			"blockedBy": [
-				5
-			]
-		},
-		{
-			"id": 10,
-			"subject": "(Toi) Prefabs table, bille, piétaille, assets",
-			"status": "pending",
-			"description": "Prefab PinballTable (murs, 3 bumpers tank/épée/arc avec icônes, lanceur, drain, BattleView/TableView) assigné sur Level. Prefab PinballBall (Rigidbody2D Continuous, CircleCollider2D, PhysicsMaterial2D). 3 prefabs piétaille sans Hero. Asset PinballSettings. WorldSettings StartingGold/GoldPerKill. PlayerZone assez grande.",
-			"blockedBy": [
-				8,
-				9,
-				15
-			]
-		},
-		{
-			"id": 11,
-			"subject": "Juice pinball minimal",
-			"status": "pending",
-			"description": "Punch bumper, flash, pop de l'unité, son, compteur d'or animé.",
-			"blockedBy": [
-				8
-			]
-		},
-		{
-			"id": 12,
-			"subject": "Vérif fonctionnelle (Play depuis Boot)",
-			"status": "pending",
-			"description": "Bille achetée = or retiré, bump = unité spawn, Fight sans bille possible, combat/héros/sorts inchangés, or aux kills, rachat room suivante, sans Level.Pinball = comportement actuel, unités figées pendant recrutement.",
-			"blockedBy": [
-				10,
-				11
-			]
-		},
-		{
-			"id": 13,
-			"subject": "Test design : 10 min formes grises + GIF 3 s",
-			"status": "pending",
-			"description": "Relance-t-on la bille par envie ? GIF 3 s compréhensible sans texte ? Sinon flippers (v2) ou abandon du layer.",
-			"blockedBy": [
-				12
-			]
-		},
-		{
-			"id": 14,
-			"subject": "Flippers (Pin) : régler et valider en jeu",
-			"status": "pending",
-			"description": "Pin.cs implémenté (input Select/RSelect, MovePositionAndRotation autour du pivot). À faire : Rigidbody2D Kinematic, enfants de PinballTable, régler stroke/speed, vérifier que la bille ne traverse pas.",
-			"blockedBy": [
-				1
-			]
-		},
-		{
-			"id": 15,
-			"subject": "3 types de bumpers unités (tank, épée, arc)",
-			"status": "pending",
-			"description": "Chaque type = prefab UnitController de piétaille (sans Hero) + icône + coups requis. Données sur le bumper ou petit SO BumperSettings. 3 bumpers placés sur la table, chacun avec son icône.",
-			"blockedBy": [
-				5
-			]
-		},
-		{
-			"id": 16,
-			"subject": "Progression bumpers persistante (billes + salles)",
-			"status": "pending",
-			"description": "Le compteur de coups d'un bumper n'est pas remis à 0 quand la bille est perdue ni entre les salles. Stocké côté run (World) ou table, pas réinitialisé par Open/Close.",
-			"blockedBy": [
-				5
-			]
-		},
-		{
-			"id": 17,
-			"subject": "Run Perceived Randomness audit",
-			"status": "completed"
-		},
-		{
-			"id": 18,
-			"subject": "Run Core Loop Extractor",
-			"status": "completed"
-		},
-		{
-			"id": 19,
-			"subject": "Check market on web",
-			"status": "completed"
-		},
-		{
-			"id": 20,
-			"subject": "Write Session 22 in idees.md",
-			"status": "completed",
-			"activeForm": "writing Session 22"
+			"description": "Le tunnel non exploré reste masqué, révélé autour de la foreuse."
 		}
 	]
 }

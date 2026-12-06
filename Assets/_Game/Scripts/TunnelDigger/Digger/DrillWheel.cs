@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace TunnelDigger
 {
-    [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D))]
+    [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D), typeof(DrillSparks))]
     public class DrillWheel : MonoBehaviour
     {
         [Title("Visual")]
@@ -17,6 +17,7 @@ namespace TunnelDigger
         [SerializeField] private float _damageMargin = 0.1f;
 
         private readonly List<Collider2D> _hits = new List<Collider2D>();
+        private DrillSparks _sparks;
         private Rigidbody2D _body;
         private CircleCollider2D _collider;
         private ContactFilter2D _filter;
@@ -45,6 +46,7 @@ namespace TunnelDigger
         {
             _body = GetComponent<Rigidbody2D>();
             _collider = GetComponent<CircleCollider2D>();
+            _sparks = GetComponent<DrillSparks>();
 
             if (_visual != null)
             {
@@ -68,6 +70,23 @@ namespace TunnelDigger
             _body.freezeRotation = true;
             _body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             _body.interpolation = RigidbodyInterpolation2D.Interpolate;
+
+            _sparks.Init();
+        }
+
+        public void SetCollisionsEnabled(bool enabled)
+        {
+            _collider.enabled = enabled;
+        }
+
+        public void Spin(float deltaTime)
+        {
+            if (_visual == null)
+            {
+                return;
+            }
+
+            _visual.Rotate(0f, 0f, -_spinSpeed * deltaTime);
         }
 
         public void Teleport(Vector2 position)
@@ -98,8 +117,10 @@ namespace TunnelDigger
         {
             IsGrinding = false;
 
+            Vector2 center = Center;
+            _sparks.BeginContacts(center);
             _hits.Clear();
-            Physics2D.OverlapCircle(Center, Radius + _damageMargin, _filter, _hits);
+            Physics2D.OverlapCircle(center, Radius + _damageMargin, _filter, _hits);
 
             for (int i = 0; i < _hits.Count; i++)
             {
@@ -110,23 +131,17 @@ namespace TunnelDigger
                 }
 
                 IsGrinding = true;
+                _sparks.AddContact(_hits[i].ClosestPoint(center));
                 block.Hit(damage);
             }
+
+            _sparks.EndContacts();
         }
 
         public void StopGrinding()
         {
             IsGrinding = false;
-        }
-
-        private void Update()
-        {
-            if (_visual == null)
-            {
-                return;
-            }
-
-            _visual.Rotate(0f, 0f, -_spinSpeed * Time.deltaTime);
+            _sparks.Stop();
         }
 
         private void LateUpdate()

@@ -13,11 +13,10 @@ MonoBehaviour:
   m_Name: DiggerSettings
   m_EditorClassIdentifier: Assembly-CSharp::TunnelDigger.DiggerSettings
   MoveSpeed: 4
-  HopForce: 6
   ArmReach: 2.5
   ArmSpeed: 6
   WheelDamage: 3
-  WheelRadius: 1.12
+  WheelRadius: 0.89
   FuelCapacity: 20
   FuelIdleDrain: 0
   FuelDrillDrain: 0

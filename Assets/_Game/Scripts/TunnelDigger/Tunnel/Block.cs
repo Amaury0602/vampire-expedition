@@ -12,14 +12,19 @@ namespace TunnelDigger
         [Title("References")]
         [SerializeField] private SpriteRenderer _renderer;
 
-        [Title("Punch")]
-        [SerializeField] private float _punchScale = 0.85f;
-        [SerializeField] private float _punchDuration = 0.06f;
-        [SerializeField] private float _punchInterval = 0.12f;
+        [Title("Dig")]
+        [SerializeField] private float _digAngle = 8f;
+        [SerializeField] private float _digDuration = 0.06f;
+        [SerializeField] private float _digInterval = 0.12f;
 
-        private Tween _punchTween;
+        [Title("Fall")]
+        [SerializeField] private float _fallScale = 0.95f;
+        [SerializeField] private Vector2 _fallVelocity = new Vector2(-1f, 0.5f);
+
+        private Rigidbody2D _body;
+        private Tween _digTween;
         private Vector3 _baseScale = Vector3.one;
-        private float _lastPunchTime = -1f;
+        private float _lastDigTime = -1f;
 
         public BlockSettings Settings { get; private set; }
 
@@ -30,23 +35,28 @@ namespace TunnelDigger
         private void Awake()
         {
             _baseScale = transform.localScale;
+            _body = GetComponent<Rigidbody2D>();
+            SetStatic();
         }
 
         public void OnGet()
         {
+            SetStatic();
             ResetVisual();
             IsDestroyed = false;
         }
 
         public void OnRelease()
         {
+            SetStatic();
             ResetVisual();
             Settings = null;
         }
 
         public void Setup(BlockSettings settings, float size)
         {
-            _punchTween.Stop();
+            _digTween.Stop();
+            transform.localRotation = Quaternion.identity;
             _baseScale = Vector3.one * size;
             transform.localScale = _baseScale;
 
@@ -63,9 +73,7 @@ namespace TunnelDigger
         public void Hit(float damage)
         {
             if (IsDestroyed || Settings == null || Settings.Indestructible)
-            {
                 return;
-            }
 
             Resistance -= damage;
 
@@ -75,7 +83,7 @@ namespace TunnelDigger
                 return;
             }
 
-            Punch();
+            Dig();
         }
 
         private void DestroyBlock()
@@ -90,29 +98,50 @@ namespace TunnelDigger
             if (DiggerGame.Level != null && DiggerGame.Level.Tunnel != null)
             {
                 DiggerGame.Level.Tunnel.Remove(this);
+                DiggerGame.Level.Tunnel.AddFallen(this);
             }
 
-            this.Release();
+            Fall();
         }
 
-        private void Punch()
+        private void Fall()
         {
-            if (Time.time - _lastPunchTime < _punchInterval)
+            _digTween.Stop();
+            transform.localRotation = Quaternion.identity;
+            transform.localScale = _baseScale * _fallScale;
+
+            _body.bodyType = RigidbodyType2D.Dynamic;
+            _body.gravityScale = 1f;
+            _body.linearVelocity = _fallVelocity;
+            _body.angularVelocity = 0f;
+            _body.WakeUp();
+        }
+
+        private void SetStatic()
+        {
+            _body.bodyType = RigidbodyType2D.Static;
+        }
+
+        private void Dig()
+        {
+            if (Time.time - _lastDigTime < _digInterval)
             {
                 return;
             }
 
-            _lastPunchTime = Time.time;
-            _punchTween.Stop();
-            transform.localScale = _baseScale;
-            _punchTween = Tween.Scale(transform, _baseScale, _baseScale * _punchScale, _punchDuration, cycles: 2, cycleMode: CycleMode.Yoyo);
+            _lastDigTime = Time.time;
+            _digTween.Stop();
+            transform.localRotation = Quaternion.identity;
+            float angle = Random.value < 0.5f ? -_digAngle : _digAngle;
+            _digTween = Tween.LocalRotation(transform, Quaternion.identity, Quaternion.Euler(0f, 0f, angle), _digDuration, cycles: 2, cycleMode: CycleMode.Yoyo);
         }
 
         private void ResetVisual()
         {
-            _punchTween.Stop();
+            _digTween.Stop();
+            transform.localRotation = Quaternion.identity;
             transform.localScale = _baseScale;
-            _lastPunchTime = -1f;
+            _lastDigTime = -1f;
         }
     }
 }

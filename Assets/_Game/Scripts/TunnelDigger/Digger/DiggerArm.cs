@@ -22,7 +22,6 @@ namespace TunnelDigger
         [SerializeField] private float _jointSlack = 0.05f;
         [SerializeField] private float _jointBreakForce = Mathf.Infinity;
 
-        private Digger _digger;
         private Rigidbody2D _chassis;
         private DistanceJoint2D _joint;
         private Vector2 _target;
@@ -32,9 +31,13 @@ namespace TunnelDigger
             get { return _wheel.IsGrinding; }
         }
 
-        public void Init(Digger digger, Rigidbody2D chassis)
+        public Vector2 WheelCenter
         {
-            _digger = digger;
+            get { return _wheel.Center; }
+        }
+
+        public void Init(Rigidbody2D chassis)
+        {
             _chassis = chassis;
 
             if (_camera == null)
@@ -45,6 +48,43 @@ namespace TunnelDigger
             _wheel.Init();
             SetupJoint();
             Fold();
+        }
+
+        public void SetWheelCollisions(bool enabled)
+        {
+            _wheel.SetCollisionsEnabled(enabled);
+        }
+
+        public void AimAtPointer()
+        {
+            _target = ClampToReach(GetPointerWorld());
+        }
+
+        public void AimFolded()
+        {
+            _target = GetFoldedPosition();
+        }
+
+        public void SpinWheel(float deltaTime)
+        {
+            _wheel.Spin(deltaTime);
+        }
+
+        public void Drive(float deltaTime)
+        {
+            _wheel.SetRadius(DiggerStats.Get(DiggerStat.WheelRadius));
+            _joint.distance = DiggerStats.Get(DiggerStat.ArmReach) + _jointSlack;
+            DriveWheel(deltaTime);
+        }
+
+        public void Grind(float deltaTime)
+        {
+            _wheel.Grind(DiggerStats.Get(DiggerStat.WheelDamage) * deltaTime);
+        }
+
+        public void StopGrinding()
+        {
+            _wheel.StopGrinding();
         }
 
         public void Fold()
@@ -71,31 +111,6 @@ namespace TunnelDigger
             _joint.maxDistanceOnly = true;
             _joint.enableCollision = true;
             _joint.breakForce = _jointBreakForce;
-        }
-
-        private void Update()
-        {
-            _target = IsControlled() ? ClampToReach(GetPointerWorld()) : GetFoldedPosition();
-        }
-
-        private void FixedUpdate()
-        {
-            float deltaTime = Time.fixedDeltaTime;
-            float reach = DiggerStats.Get(DiggerStat.ArmReach);
-
-            _wheel.SetRadius(DiggerStats.Get(DiggerStat.WheelRadius));
-            _joint.distance = reach + _jointSlack;
-
-            DriveWheel(deltaTime);
-
-            if (IsControlled())
-            {
-                _wheel.Grind(DiggerStats.Get(DiggerStat.WheelDamage) * deltaTime);
-            }
-            else
-            {
-                _wheel.StopGrinding();
-            }
         }
 
         private void LateUpdate()
@@ -153,11 +168,6 @@ namespace TunnelDigger
             }
 
             return _camera.ScreenToWorldPoint(mouse.position.ReadValue());
-        }
-
-        private bool IsControlled()
-        {
-            return _digger != null && _digger.ControlsEnabled;
         }
     }
 }

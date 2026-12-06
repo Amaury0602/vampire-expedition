@@ -10,7 +10,6 @@ namespace TunnelDigger
         public static Sequence BootSequence(MenuDatabase menuDatabase, Transform menuRoot, int gameSceneBuildIndex, EconomySettings economy)
         {
             Sequence sequence = new Sequence(new LoadLevelContext())
-                .Add(new InitInputHandler())
                 .Add(new InitEconomyHandler(economy))
                 .Add(new InitMenusHandler(menuDatabase, menuRoot))
                 .Add(new LoadSceneHandler(gameSceneBuildIndex))

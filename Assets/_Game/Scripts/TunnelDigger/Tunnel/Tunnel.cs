@@ -9,6 +9,7 @@ namespace TunnelDigger
         [SerializeField] private TunnelSettings _settings;
 
         private readonly Dictionary<Vector2Int, TunnelElement> _elements = new Dictionary<Vector2Int, TunnelElement>();
+        private readonly HashSet<Block> _fallen = new HashSet<Block>();
 
         public TunnelSettings Settings
         {
@@ -101,6 +102,11 @@ namespace TunnelDigger
             }
         }
 
+        public void AddFallen(Block block)
+        {
+            _fallen.Add(block);
+        }
+
         public bool TryGet(Vector2Int cell, out TunnelElement element)
         {
             return _elements.TryGetValue(cell, out element);
@@ -109,7 +115,9 @@ namespace TunnelDigger
         public void Clear()
         {
             List<TunnelElement> elements = new List<TunnelElement>(_elements.Values);
+            elements.AddRange(_fallen);
             _elements.Clear();
+            _fallen.Clear();
 
             for (int i = 0; i < elements.Count; i++)
             {

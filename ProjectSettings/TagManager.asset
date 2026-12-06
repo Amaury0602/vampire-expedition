@@ -8,11 +8,11 @@ TagManager:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - Interactable
+  - Block
   - Water
   - UI
-  - Unit
-  - Pinball
+  - 
+  - 
   - 
   - 
   - 

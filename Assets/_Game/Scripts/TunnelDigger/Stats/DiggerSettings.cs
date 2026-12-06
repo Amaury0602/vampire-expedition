@@ -8,7 +8,6 @@ namespace TunnelDigger
     {
         [Title("Chassis")]
         public float MoveSpeed = 4f;
-        public float HopForce = 6f;
         [Title("Arm")]
         public float ArmReach = 2.5f;
         public float ArmSpeed = 6f;
@@ -26,8 +25,6 @@ namespace TunnelDigger
             {
                 case DiggerStat.MoveSpeed:
                     return MoveSpeed;
-                case DiggerStat.HopForce:
-                    return HopForce;
                 case DiggerStat.ArmReach:
                     return ArmReach;
                 case DiggerStat.ArmSpeed:

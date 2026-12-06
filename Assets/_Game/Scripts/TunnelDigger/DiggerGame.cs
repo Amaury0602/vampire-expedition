@@ -11,7 +11,7 @@ namespace TunnelDigger
 
         public static UpgradeState Upgrades { get; private set; }
 
-        public static float BestDistance { get; private set; }
+        public static PlayerInput Input { get; private set; }
 
         private static Sequence _runSequence;
         private static bool _isStartingRun;
@@ -19,10 +19,10 @@ namespace TunnelDigger
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            DisposeInput();
             Level = null;
             IsInitialized = false;
             Upgrades = null;
-            BestDistance = 0f;
             _runSequence = null;
             _isStartingRun = false;
         }
@@ -38,9 +38,36 @@ namespace TunnelDigger
                 return;
             }
 
+            InitInput();
             Upgrades = new UpgradeState();
             Level.Init();
             IsInitialized = true;
+        }
+
+        private static void InitInput()
+        {
+            if (Input != null)
+            {
+                return;
+            }
+
+            Input = new PlayerInput();
+            Input.Enable();
+            Application.quitting += DisposeInput;
+        }
+
+        private static void DisposeInput()
+        {
+            Application.quitting -= DisposeInput;
+
+            if (Input == null)
+            {
+                return;
+            }
+
+            Input.Disable();
+            Input.Dispose();
+            Input = null;
         }
 
         public static void StartRunLoop()
@@ -51,14 +78,6 @@ namespace TunnelDigger
             }
 
             StartNextRun();
-        }
-
-        public static void RegisterDistance(float distance)
-        {
-            if (distance > BestDistance)
-            {
-                BestDistance = distance;
-            }
         }
 
         private static void StartNextRun()

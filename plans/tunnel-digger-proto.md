@@ -10,7 +10,7 @@ Hors périmètre : poursuite, équipage, pannes, ennemis, thème Dracula, sauveg
 ## Décisions
 - **Branche** : commit du WIP `spin-hero` (« WIP spin-hero »), puis `git switch -c tunnel-digger`.
 - **Même schéma que SpinHero** : `Boot.unity` inchangée + composant `DiggerBoot` (on désactive `SpinHeroBoot`). Scène `Scenes/TunnelDigger.unity` en build index 3. Namespace `TunnelDigger`, dossier `Scripts/TunnelDigger/`. Accès global `DiggerGame` (statique) + `DiggerLevel` (MonoBehaviour).
-- Pas de `CombatClock`. Physique 2D en `FixedUpdate`. Input lu en temps réel : `Keyboard.current` (A/D, Espace) et `Mouse.current` (pattern de `SkillCaster`). L'asset d'input n'est pas modifié.
+- Pas de `CombatClock`. Physique 2D en `FixedUpdate`. Input : instance `PlayerInput` propre à `DiggerGame.Input` (créée dans `DiggerGame.Init`, pas d'`InitInputHandler`). Actions `Movement` (Axis 1D, A/D), `Jump` (hop de la foreuse), `Interact` (entrer). La visée souris reste lue en direct (`Mouse.current`).
 - **Terrain** : blocs poolés (un GameObject par bloc, comme SpinHero). Le tunnel est entièrement généré à chaque run (longueur proto ~150 × 9 ≈ 1 300 blocs). Pas de streaming pour l'instant ; on le fera si les perfs l'exigent.
 - **Tunnel régénéré à chaque run** (incremental classique) : seed aléatoire par run, loggée, ou fixe si `Seed ≠ 0`.
 - **Châssis libre avec gravité** : `Rigidbody2D` dynamique, roule sur les blocs, tombe dans les trous creusés. Espace = petit saut (hop) pour remonter une marche d'un bloc et éviter de rester coincé.
@@ -21,7 +21,7 @@ Hors périmètre : poursuite, équipage, pannes, ennemis, thème Dracula, sauveg
 - **Améliorations** : SOs `UpgradeSettings` (stat, valeur par niveau, coût de base, croissance, niveau max). Niveaux en mémoire dans `DiggerGame.Upgrades` (pas de save). L'or reste persistant via Economy. Si on relance le Play, l'or est conservé mais les niveaux sont perdus : acceptable pour le proto.
 - **Stats** : `DiggerSettings` (SO, valeurs de base) + somme des améliorations. `MoveSpeed`, `HopForce`, `ArmReach`, `ArmSpeed`, `WheelDamage`, `WheelRadius`, `FuelCapacity`, `FuelIdleDrain`, `FuelDrillDrain`.
 - **Boucle de run** = une `Sequence` relancée à chaque fin : `PrepareRun` → `Fade(in)` → `Home` (menu d'améliorations, bouton Go) → `Run` (contrôles actifs jusqu'à la panne sèche) → `Fade(out)` → on recommence.
-- **Distance** : `(x châssis − x début du tunnel) / CellSize`, record gardé dans `DiggerGame.BestDistance`, affichés dans le HUD.
+- **Distance** : `(x châssis − x début du tunnel) / CellSize`, affichée dans le HUD. Pas de record.
 - **Caméra** : Cinemachine (déjà installé) suit le châssis. Réglage éditeur.
 
 ## Existant réutilisé
@@ -39,8 +39,8 @@ Hors périmètre : poursuite, équipage, pannes, ennemis, thème Dracula, sauveg
   - `BootSequence` = `InitInput` → `InitEconomy` → `InitMenus` → `LoadScene(3)` → `SetActiveScene` → `InitDiggerGameHandler`.
   - `RunSequence()` = `PrepareRunHandler` → `FadeHandler(false)` → `HomeHandler` → `RunHandler` → `FadeHandler(true)`.
 - `InitDiggerGameHandler` : `DiggerGame.Init()`, `MenuManager.Show<ResourcesMenu>()`, `DiggerGame.StartRunLoop()`, `Continue()`.
-- `DiggerGame` (statique) : `Level`, `IsInitialized`, `Upgrades` (`UpgradeState`), `BestDistance`, `Init()`, `StartRunLoop()` (crée `RunSequence`, et sur `Completed` relance une nouvelle séquence), `ResetStatics()`.
-- `DiggerLevel` : `[field: SerializeField]` `DiggerSettings Settings`, `List<UpgradeSettings> Upgrades`, `Tunnel Tunnel`, `Digger Digger`, `Transform Home`. `Init()` : `Tunnel.Init()`, `Digger.Init()`.
+- `DiggerGame` (statique) : `Level`, `IsInitialized`, `Upgrades` (`UpgradeState`), `Init()`, `StartRunLoop()` (crée `RunSequence`, et sur `Completed` relance une nouvelle séquence), `ResetStatics()`.
+- `DiggerLevel` : `[field: SerializeField]` `DiggerSettings Settings`, `List<UpgradeSettings> Upgrades`, `Tunnel Tunnel`, `Digger Digger`, `Transform DiggerStartPosition`. `Init()` : `Tunnel.Init()`, `Digger.Init()`.
 
 ### Stats et améliorations (`Scripts/TunnelDigger/Stats/`)
 - `DiggerStat` (enum) : `MoveSpeed, HopForce, ArmReach, ArmSpeed, WheelDamage, WheelRadius, FuelCapacity, FuelIdleDrain, FuelDrillDrain`.
@@ -73,16 +73,16 @@ Hors périmètre : poursuite, équipage, pannes, ennemis, thème Dracula, sauveg
 - `FuelTank` : `Capacity`, `Current`, `Refill()`, `Drain(float dt, bool grinding)`, events `Changed`, `Emptied`.
 
 ### Séquence de run (`Scripts/TunnelDigger/Sequence/`)
-- `PrepareRunHandler` : `Tunnel.Generate()`, `Digger.ResetAt(Home)`, `Fuel.Refill()`, `Digger.ControlsEnabled = false`.
+- `PrepareRunHandler` : `Tunnel.Generate()`, `Digger.ResetAt(DiggerStartPosition)`, `Fuel.Refill()`, `Digger.ControlsEnabled = false`.
 - `FadeHandler(bool toBlack)` : `MenuManager.Get<FadeMenu>()` → fondu (PrimeTween, temps réel), puis `Continue()`.
 - `HomeHandler` : `Show<UpgradeMenu>`, attend `GoRequested`, `Hide`.
-- `RunHandler` : `Show<DiggerHudMenu>`, contrôles actifs, attend `Fuel.Emptied`, contrôles coupés, record de distance mis à jour, `Hide` du HUD.
+- `RunHandler` : `Show<DiggerHudMenu>`, contrôles actifs, attend `Fuel.Emptied`, contrôles coupés, `Hide` du HUD.
 
 ### Menus (`Menus/`, namespace `Menus`, créés via `CreateMenuWindow` par toi, puis complétés par moi)
 - `FadeMenu` : `CanvasGroup` plein écran noir. `Tween FadeTo(float alpha, float duration)`. Reste affiché (bloque les raycasts seulement quand l'alpha est supérieur à 0).
 - `UpgradeMenu` : liste d'`UpgradeEntry` (nom, niveau, coût, bouton Acheter, grisé si pas assez d'or ou niveau max), bouton Go, event `GoRequested`. Se reconstruit sur `UpgradeState.Changed` et `Account.Updated`.
 - `UpgradeEntry` (composant d'un prefab d'entrée) : TMP textes + `Button`, `Setup(UpgradeSettings)`, `Refresh()`.
-- `DiggerHudMenu` : barre de carburant (`Image.fillAmount`), distance, record.
+- `DiggerHudMenu` : barre de carburant (`Image.fillAmount`), distance.
 
 ## Fichiers
 Nouveaux (`Assets/_Game/Scripts/TunnelDigger/`) :
@@ -113,9 +113,9 @@ Modifiés : aucun script existant.
 ## Manips éditeur (toi, après code)
 1. `Boot.unity` : ajouter `DiggerBoot` (mêmes refs que `SpinHeroBoot`, index 3), désactiver `SpinHeroBoot`.
 2. Créer `Scenes/TunnelDigger.unity`, l'ajouter aux Build Settings (index 3). Y placer :
-   - `DiggerLevel` (refs `Settings`, `Upgrades`, `Tunnel`, `Digger`, `Home`) ;
+   - `DiggerLevel` (refs `Settings`, `Upgrades`, `Tunnel`, `Digger`, `DiggerStartPosition`) ;
    - `Tunnel` (transform = coin bas-gauche) ;
-   - `Home` (point de départ, sur la zone maison) et les sprites de la maison ;
+   - `DiggerStartPosition` (point de départ de la foreuse, sur la zone maison) et les sprites de la maison ;
    - Cinemachine Camera qui suit `Digger` ;
    - EventSystem.
 3. Layer `DiggerBlocks` : le prefab `Block` dessus, et `_blockMask` du bras réglé dessus.
@@ -131,12 +131,28 @@ Modifiés : aucun script existant.
    - 4–5 `UpgradeSettings` : WheelDamage, ArmReach, FuelCapacity, ArmSpeed, MoveSpeed.
 7. Prefab `UpgradeEntry` (TMP nom, niveau, coût + `Button`), assigné dans `UpgradeMenu`. `FadeMenu` : `Image` noire plein écran + `CanvasGroup`. `DiggerHudMenu` : `Image` (Filled) + 2 TMP.
 
+## Gobelin à pied (step 10)
+- Décisions : déplacement horizontal simple (`Rigidbody2D`, gravité, pas de saut). Le gobelin reste dans la zone maison, bornée par `_leftLimit` / `_rightLimit`. **E** près de la foreuse (`_enterRange`, en X) → il est caché, la caméra suit la foreuse, la run démarre. Pas de sortie pour l'instant.
+- `Player/Player.cs` : `Init` (ignore les collisions avec la foreuse), `SetControlsEnabled`, `ResetAt`, `Hide`, `CanEnterDigger`, `Vehicle`. Sur `Interact` près de la foreuse : `Vehicle = digger`, `Hide()`, `digger.Enter(this)`.
+- `Digger.Enter(Player)` : `Driver = player`, `TurnOn()`, `CameraManager.FocusDigger()`. Pas de handler dédié : `RunSequence` = `PrepareRun` → `Run` (active le player, attend la panne sèche) → `Wait`.
+- `DiggerLevel` : `Player`, `PlayerSpawn`, `CameraManager`.
+- `Cameras/CameraManager.cs` : deux `CinemachineCamera` (player, digger), `Follow` assignés dans `Init`. `FocusPlayer()` / `FocusDigger()` (priorités), `Snap()`.
+- [x] 10. Gobelin à pied et entrée dans la foreuse. Compile OK.
+
+## Intentions futures (hors proto actuel)
+Voir Session 25 dans `brainstorm/idees.md`. À faire après validation du bras :
+- Gobelin à pied dans la zone maison. La run commence en entrant dans la foreuse.
+- Les blocs détruits laissent des résidus, que le gobelin aspire avec un aspirateur visé à la souris.
+- Les résidus sont la **seule source d'or**. Ceux qui ne sont pas aspirés au coucher sont **perdus**.
+- Se coucher remet les stats à zéro. Le tunnel est **régénéré** chaque jour.
+- Ouvert : batterie du jour partagée foreuse et aspirateur, aspirateur physique ou abstrait.
+
 ## Vérification
 - Play depuis Boot : la scène se charge, un fondu révèle la maison et le menu d'améliorations (or visible). Go → le menu se ferme, les contrôles sont actifs, le HUD est visible.
 - A/D déplace le châssis, qui tombe dans les trous. Espace permet de remonter une marche.
 - La roue suit la souris dans la limite de portée et ralentit visiblement en meulant. Les blocs encaissent (punch) puis disparaissent. Le minerai ajoute de l'or. Le bedrock est indestructible.
 - Le carburant baisse, plus vite en meulant. À 0 : fondu au noir, retour à la maison, tunnel régénéré (nouvelle seed loggée), menu d'améliorations.
 - Acheter une amélioration dépense l'or et augmente la stat (portée visiblement plus longue, dégâts, carburant). Le bouton est grisé si l'or manque ou au niveau max.
-- Distance et record affichés. Le record est conservé d'une run à l'autre.
+- Distance affichée.
 - **Test design** : 10 min en formes grises. Est-ce que le geste du bras est jouissif ? Est-ce qu'on relance par envie ?
 - Réactiver `SpinHeroBoot` ou `Boot` → les autres protos fonctionnent toujours.
