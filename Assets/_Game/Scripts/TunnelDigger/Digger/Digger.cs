@@ -1,3 +1,4 @@
+using System;
 using Player;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -10,10 +11,18 @@ namespace TunnelDigger
         [field: Title("References")]
         [field: SerializeField] public DiggerArm Arm { get; private set; }
 
+        [Title("Movement")]
+        [SerializeField] private float _acceleration = 8f;
+        [SerializeField] private AnimationCurve _accelerationCurve = AnimationCurve.Linear(0f, 1f, 1f, 1f);
+        [SerializeField] private float _deceleration = 12f;
+        [SerializeField] private AnimationCurve _decelerationCurve = AnimationCurve.Linear(0f, 1f, 1f, 1f);
+
         [field: Title("States")]
         [field: SerializeField] public StateManager StateManager { get; private set; } = new StateManager();
 
         private Rigidbody2D _body;
+
+        public event Action Initialized;
 
         public FuelTank Fuel { get; private set; } = new FuelTank();
 
@@ -29,6 +38,11 @@ namespace TunnelDigger
             get { return _body.position; }
         }
 
+        public Vector2 Velocity
+        {
+            get { return _body.linearVelocity; }
+        }
+
         private void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
@@ -40,6 +54,7 @@ namespace TunnelDigger
             StateManager.AddState(new DiggerOffState(this));
             StateManager.AddState(new DiggerOnState(this));
             StateManager.Initialize<DiggerOffState>();
+            Initialized?.Invoke();
         }
 
         public void Enter(Player driver)
@@ -75,10 +90,20 @@ namespace TunnelDigger
             Arm.Fold();
         }
 
-        public void Move(float input)
+        public void Move(float input, float deltaTime)
         {
+            float maxSpeed = DiggerStats.Get(DiggerStat.MoveSpeed);
             Vector2 velocity = _body.linearVelocity;
-            velocity.x = input * DiggerStats.Get(DiggerStat.MoveSpeed);
+            float current = velocity.x;
+            float target = Mathf.Clamp(input, -1f, 1f) * maxSpeed;
+            float ratio = maxSpeed > 0f ? Mathf.Clamp01(Mathf.Abs(current) / maxSpeed) : 0f;
+
+            bool accelerating = Mathf.Abs(target) > Mathf.Abs(current) && (current == 0f || Mathf.Sign(target) == Mathf.Sign(current));
+            float rate = accelerating
+                ? _acceleration * _accelerationCurve.Evaluate(ratio)
+                : _deceleration * _decelerationCurve.Evaluate(ratio);
+
+            velocity.x = Mathf.MoveTowards(current, target, Mathf.Max(0f, rate) * deltaTime);
             _body.linearVelocity = velocity;
         }
 

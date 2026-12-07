@@ -25,7 +25,7 @@ namespace TunnelDigger
         {
             base.FixedUpdateState(dt);
 
-            Digger.Move(Digger.ReadHorizontal());
+            Digger.Move(Digger.ReadHorizontal(), dt);
             Arm.Drive(dt);
             Arm.Grind(dt);
             DiggerGame.Level.Fog.RevealAround(Arm.WheelCenter);

@@ -91,7 +91,7 @@ namespace TunnelDigger
                 }
 
                 Vector2 point = _points[i];
-                Quaternion rotation = Quaternion.FromToRotation(Vector3.up, GetDirection(point));
+                Quaternion rotation = Quaternion.FromToRotation(Vector3.up, DrillWheel.GetTangent(_center, point));
                 spark.transform.SetPositionAndRotation(point, rotation);
                 spark.Emit();
             }
@@ -113,18 +113,6 @@ namespace TunnelDigger
                     _sparks[i].Stop(false);
                 }
             }
-        }
-
-        private Vector2 GetDirection(Vector2 point)
-        {
-            Vector2 offset = point - _center;
-            if (offset.sqrMagnitude < 0.0001f)
-            {
-                return Vector2.up;
-            }
-
-            Vector2 tangent = new Vector2(offset.y, -offset.x);
-            return tangent.normalized;
         }
     }
 }

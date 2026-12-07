@@ -16,6 +16,12 @@ namespace TunnelDigger
         [SerializeField] private LayerMask _blockMask;
         [SerializeField] private float _damageMargin = 0.1f;
 
+        [Title("Eject")]
+        [SerializeField] private CircleCollider2D _innerCollider;
+        [SerializeField, Range(0.05f, 1f)] private float _innerRatio = 0.6f;
+        [SerializeField] private LayerMask _fallenMask;
+        [SerializeField] private float _ejectAcceleration = 30f;
+
         private readonly List<Collider2D> _hits = new List<Collider2D>();
         private DrillSparks _sparks;
         private Rigidbody2D _body;
@@ -42,6 +48,11 @@ namespace TunnelDigger
             get { return _collider.radius * GetScale(); }
         }
 
+        public float InnerRadius
+        {
+            get { return Radius * _innerRatio; }
+        }
+
         private void Awake()
         {
             _body = GetComponent<Rigidbody2D>();
@@ -61,7 +72,7 @@ namespace TunnelDigger
         {
             _filter = new ContactFilter2D();
             _filter.useLayerMask = true;
-            _filter.layerMask = _blockMask;
+            _filter.layerMask = _blockMask | _fallenMask;
             _filter.useTriggers = true;
 
             transform.SetParent(null, true);
@@ -77,6 +88,11 @@ namespace TunnelDigger
         public void SetCollisionsEnabled(bool enabled)
         {
             _collider.enabled = enabled;
+
+            if (_innerCollider != null)
+            {
+                _innerCollider.enabled = enabled;
+            }
         }
 
         public void Spin(float deltaTime)
@@ -107,6 +123,11 @@ namespace TunnelDigger
             radius = Mathf.Max(0.01f, radius);
             _collider.radius = radius / GetScale();
 
+            if (_innerCollider != null)
+            {
+                _innerCollider.radius = radius * _innerRatio / GetScale(_innerCollider.transform);
+            }
+
             if (_visual != null)
             {
                 _visual.localScale = _visualBaseScale * (radius / _visualBaseRadius);
@@ -118,20 +139,36 @@ namespace TunnelDigger
             IsGrinding = false;
 
             Vector2 center = Center;
+            float innerReach = InnerRadius + _damageMargin;
+            float innerReachSquared = innerReach * innerReach;
+
             _sparks.BeginContacts(center);
             _hits.Clear();
             Physics2D.OverlapCircle(center, Radius + _damageMargin, _filter, _hits);
 
             for (int i = 0; i < _hits.Count; i++)
             {
-                Block block = _hits[i].GetComponentInParent<Block>();
-                if (block == null || block.IsDestroyed)
+                Collider2D hit = _hits[i];
+                Block block = hit.GetComponentInParent<Block>();
+                if (block == null)
                 {
                     continue;
                 }
 
+                Vector2 point = hit.ClosestPoint(center);
+
+                if (block.IsDestroyed)
+                {
+                    if ((point - center).sqrMagnitude <= innerReachSquared)
+                    {
+                        block.Push(GetTangent(center, block.transform.position) * _ejectAcceleration);
+                    }
+
+                    continue;
+                }
+
                 IsGrinding = true;
-                _sparks.AddContact(_hits[i].ClosestPoint(center));
+                _sparks.AddContact(point);
                 block.Hit(damage);
             }
 
@@ -160,9 +197,26 @@ namespace TunnelDigger
             _visual.localPosition = _visualRestPosition + shake;
         }
 
+        public static Vector2 GetTangent(Vector2 center, Vector2 point)
+        {
+            Vector2 offset = point - center;
+            if (offset.sqrMagnitude < 0.0001f)
+            {
+                return Vector2.up;
+            }
+
+            Vector2 tangent = new Vector2(offset.y, -offset.x);
+            return tangent.normalized;
+        }
+
         private float GetScale()
         {
-            Vector3 scale = transform.lossyScale;
+            return GetScale(transform);
+        }
+
+        private static float GetScale(Transform target)
+        {
+            Vector3 scale = target.lossyScale;
             return Mathf.Max(0.0001f, Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y)));
         }
 

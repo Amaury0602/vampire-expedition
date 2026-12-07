@@ -15,8 +15,8 @@ MonoBehaviour:
   MoveSpeed: 4
   ArmReach: 2.5
   ArmSpeed: 6
-  WheelDamage: 3
-  WheelRadius: 0.89
+  WheelDamage: 1
+  WheelRadius: 0.7
   FuelCapacity: 20
   FuelIdleDrain: 0
   FuelDrillDrain: 0

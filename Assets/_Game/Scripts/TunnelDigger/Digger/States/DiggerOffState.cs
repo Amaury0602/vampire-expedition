@@ -10,7 +10,6 @@ namespace TunnelDigger
         {
             base.EnterState(parameters);
 
-            Digger.Move(0f);
             Arm.StopGrinding();
             Arm.SetWheelCollisions(false);
         }
@@ -26,6 +25,7 @@ namespace TunnelDigger
         {
             base.FixedUpdateState(dt);
 
+            Digger.Move(0f, dt);
             Arm.Drive(dt);
         }
     }

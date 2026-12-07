@@ -19,9 +19,11 @@ namespace TunnelDigger
 
         [Title("Fall")]
         [SerializeField] private float _fallScale = 0.95f;
-        [SerializeField] private Vector2 _fallVelocity = new Vector2(-1f, 0.5f);
+        [SerializeField] private string _fallenLayerName = "FallenBlock";
 
         private Rigidbody2D _body;
+        private int _baseLayer;
+        private int _fallenLayer;
         private Tween _digTween;
         private Vector3 _baseScale = Vector3.one;
         private float _lastDigTime = -1f;
@@ -36,11 +38,20 @@ namespace TunnelDigger
         {
             _baseScale = transform.localScale;
             _body = GetComponent<Rigidbody2D>();
+            _baseLayer = gameObject.layer;
+            _fallenLayer = LayerMask.NameToLayer(_fallenLayerName);
+            if (_fallenLayer < 0)
+            {
+                Debug.LogWarning($"[Block] Layer '{_fallenLayerName}' not found, fallen blocks keep their layer.", this);
+                _fallenLayer = _baseLayer;
+            }
+
             SetStatic();
         }
 
         public void OnGet()
         {
+            gameObject.layer = _baseLayer;
             SetStatic();
             ResetVisual();
             IsDestroyed = false;
@@ -48,6 +59,7 @@ namespace TunnelDigger
 
         public void OnRelease()
         {
+            gameObject.layer = _baseLayer;
             SetStatic();
             ResetVisual();
             Settings = null;
@@ -68,6 +80,16 @@ namespace TunnelDigger
             {
                 _renderer.color = settings.Color;
             }
+        }
+
+        public void Push(Vector2 acceleration)
+        {
+            if (!IsDestroyed)
+            {
+                return;
+            }
+
+            _body.AddForce(acceleration * _body.mass, ForceMode2D.Force);
         }
 
         public void Hit(float damage)
@@ -109,10 +131,11 @@ namespace TunnelDigger
             _digTween.Stop();
             transform.localRotation = Quaternion.identity;
             transform.localScale = _baseScale * _fallScale;
+            gameObject.layer = _fallenLayer;
 
             _body.bodyType = RigidbodyType2D.Dynamic;
             _body.gravityScale = 1f;
-            _body.linearVelocity = _fallVelocity;
+            _body.linearVelocity = Vector2.zero;
             _body.angularVelocity = 0f;
             _body.WakeUp();
         }

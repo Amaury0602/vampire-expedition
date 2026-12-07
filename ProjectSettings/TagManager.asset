@@ -11,9 +11,9 @@ TagManager:
   - Block
   - Water
   - UI
-  - 
-  - 
-  - 
+  - FallenBlock
+  - DiggerInner
+  - Digger
   - 
   - 
   - 
@@ -44,11 +44,11 @@ TagManager:
   - name: BG
     uniqueID: 1445358345
     locked: 0
+  - name: Digger
+    uniqueID: 473954751
+    locked: 0
   - name: UNIT
     uniqueID: 2205882137
-    locked: 0
-  - name: Pinball_BG
-    uniqueID: 473954751
     locked: 0
   m_RenderingLayers:
   - Default
